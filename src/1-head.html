@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Jom Main</title>
+<meta name="claude:search" content="Jom Main is an offline iPad and iPhone play app for girls aged 6 to 10 with four mini games in Malay: Salun Dandan Patung (dress-up doll with hair, hijab, clothes, shoes, accessories and backgrounds, save a picture), Kedai Kek dan Aiskrim (decorate cakes, cupcakes and ice cream to match customer orders, with optional change counting in ringgit), Jaga Haiwan Comel (bathe, feed, play with and put to sleep a cat or rabbit) and Hias Bilik Impian (arrange furniture, wall and floor in a dream bedroom). Original art, picture album.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jom Main">
+<meta name="theme-color" content="#fdeaf4">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: cheerful big-sister tone, short Malay sentences, read aloud for little readers
+   IDEA: a pastel toy box with four drawers; each game is a play stage plus a sticker tray
+   COLOUR and TYPE: blush-pink ground, lilac / mint / peach / sky tile colours, berry-pink accent; rounded system font
+   LAYOUT: home = hero with doll + 4 big tiles; game = top bar + stage + option tray (side in landscape, bottom in portrait) */
+:root{color-scheme:light;--bg:#fdeaf4;--ink:#4a3552;--pk:#ff5c8d;--pk2:#ffd0e0;--mute:#8d7896;--card:#fff;--sh:#f1cadb;--li:#efe6ff;--mi:#d9f5ea;--pe:#ffe6d2;--sk:#dcefff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 10% 6%,#fff 0 6%,transparent 7%),radial-gradient(circle at 92% 18%,#fff9 0 8%,transparent 9%),radial-gradient(circle at 80% 94%,#fff8 0 7%,transparent 8%);background-color:var(--bg);color:var(--ink);font:700 18px/1.3 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none;padding:0}
+button:focus-visible{outline:4px solid #8b95ff;outline-offset:2px}
+svg{display:block}
+.scr{display:none;position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);flex-direction:column}
+.scr.on{display:flex}
+/* home */
+#home{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hwrap{max-width:1100px;width:100%;margin:0 auto;padding:16px max(3vw,14px) 28px;display:flex;flex-direction:column;gap:16px;flex:1}
+.hero{display:flex;align-items:center;gap:14px}
+.hero .lia{width:clamp(86px,14vw,140px);flex:none}
+.hero h1{margin:0;font-size:clamp(40px,7vw,70px);line-height:1;color:var(--pk);text-shadow:3px 3px 0 #fff,6px 6px 0 var(--sh);letter-spacing:.5px}
+.hero p{margin:6px 0 0;color:var(--mute);font-size:clamp(16px,2.2vw,21px)}
+.hbtns{margin-left:auto;display:flex;flex-direction:column;gap:10px;align-self:flex-start}
+.pill{background:#fff;border-radius:999px;min-height:54px;padding:8px 18px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 var(--sh);font-size:18px;white-space:nowrap}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,2vw,22px);flex:1}
+.tile{border-radius:32px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 7px 0 #0000001a;min-height:200px;text-align:center;position:relative;overflow:hidden}
+.tile:active{transform:translateY(5px);box-shadow:0 2px 0 #0000001a}
+.tile svg{height:min(22vh,190px);width:auto;max-width:92%;flex:none}
+.tile b{font-size:clamp(20px,3vw,30px);line-height:1.1}
+.tile span{color:var(--mute);font-size:clamp(14px,1.8vw,18px)}
+.t1{background:var(--li)}.t2{background:var(--pe)}.t3{background:var(--mi)}.t4{background:var(--sk)}
+@media (max-width:560px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile{min-height:170px;border-radius:24px;padding:10px}.hero .lia{width:80px}.hbtns .pill{min-height:46px;padding:6px 12px;font-size:16px}}
+/* game shell */
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
+.bar h2{margin:0;font-size:clamp(20px,3vw,28px);color:var(--pk);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--sh);font-size:30px;flex:none;display:flex;align-items:center;justify-content:center}
+.back:active,.bb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.bb{height:58px;min-width:58px;border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--sh);font-size:17px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;white-space:nowrap}
+.bb .e{font-size:26px}
+.bb.hot{background:var(--pk);color:#fff;box-shadow:0 4px 0 #c93a66}
+.play{flex:1;min-height:0;display:flex;gap:12px;padding:0 12px 12px}
+.stage{flex:1;min-height:0;min-width:0;background:#fff;border-radius:28px;position:relative;overflow:hidden;box-shadow:0 5px 0 var(--sh);touch-action:none}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:#fff;border-radius:28px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 5px 0 var(--sh)}
+@media (orientation:landscape){.panel{width:min(44%,460px);flex:none}}
+@media (orientation:portrait){.play{flex-direction:column}.panel{height:44%;flex:none}}
+@media (max-width:520px){.bb .t,.bar h2{display:none}.bar{justify-content:space-between}#toast{font-size:17px}.bub p{font-size:12px}}
+@media (orientation:landscape) and (max-height:500px){.bar{padding:6px 10px 4px}.back,.bb{height:46px;min-width:46px}.back{width:46px;font-size:24px}.bb .t{display:none}}
+.tabs{display:flex;overflow-x:auto;gap:8px;padding:10px 10px 6px;flex:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-width:70px;height:66px;border-radius:20px;background:#f7f0fb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;padding:0 8px;color:var(--mute)}
+.tab .e{font-size:28px;line-height:1.1}
+.tab.on{background:var(--pk);color:#fff}
+.opts{flex:1;overflow-y:auto;padding:6px 12px 14px;-webkit-overflow-scrolling:touch}
+.gt{margin:10px 2px 8px;font-size:17px;color:var(--mute)}
+.gt.bad{color:#e23d5c;animation:shake .5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.opt{border-radius:20px;background:#f8f2fb;border:4px solid transparent;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mute)}
+.opt svg{width:100%;aspect-ratio:1;height:auto}
+.opt.sel{border-color:var(--pk);background:#fff0f5;color:var(--ink)}
+.opt:active{transform:scale(.95)}
+.sws{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:56px;height:56px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #eadcf0;flex:none}
+.sw.sel{box-shadow:0 0 0 4px var(--pk);transform:scale(1.08)}
+.swl{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mute);width:74px}
+.swl.sel .sw{box-shadow:0 0 0 4px var(--pk)}
+.swl.sel{color:var(--ink)}
+.acts{display:flex;gap:8px;padding:8px 12px 12px;flex:none;flex-wrap:wrap}
+.acts .bb{flex:1}
+.big{height:64px;border-radius:22px;background:var(--pk);color:#fff;font-size:22px;box-shadow:0 5px 0 #c93a66;flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #c93a66}
+.big.mint{background:#3cc39a;box-shadow:0 5px 0 #23926f}
+/* toast & modal */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translate(-50%,-20px);background:#fff;padding:14px 24px;border-radius:999px;box-shadow:0 6px 0 var(--sh),0 10px 30px #0002;font-size:20px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:#4a355288;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.ov.on{display:flex}
+.mbox{background:#fff;border-radius:30px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 8px 0 var(--sh)}
+.mbox h3{margin:0 0 10px;font-size:26px;color:var(--pk)}
+.mbox p{margin:6px 0;font-size:20px}
+.mrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.mrow .big{min-width:120px}
+.mrow .bb{flex:1}
+#vImg{max-width:100%;max-height:62vh;border-radius:18px;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;display:block;margin:0 auto}
+.hint{color:var(--mute);font-size:15px!important}
+/* album */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:4px 14px 20px;overflow-y:auto;flex:1;align-content:start}
+.agrid button{background:#fff;border-radius:20px;padding:8px;box-shadow:0 4px 0 var(--sh)}
+.agrid img{width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:12px;background:#fdf4f8}
+.empty{color:var(--mute);text-align:center;padding:40px 20px;font-size:20px}
+/* money */
+.cash{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px 0}
+.cash svg{width:150px;height:auto}
+.tag{background:#fff6d6;border:3px dashed #e7b93c;border-radius:16px;padding:8px 16px;font-size:26px}
+.chg{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.chg button{width:110px;height:86px;border-radius:22px;background:#f2f9ff;box-shadow:0 5px 0 #c6dff3;font-size:28px}
+.chg button.bad{background:#ffe1e7;animation:shake .4s}
+/* cafe */
+#cafeStage{background:linear-gradient(#fff3e6 0 52%,#f6c9a5 52% 55%,#ffe0c4 55%)}
+.cTop{position:absolute;left:0;right:0;top:0;height:52%;display:flex;align-items:flex-end;justify-content:center;gap:3%;padding:10px 10px 0}
+#cust{width:32%;max-width:220px;height:100%;display:flex;align-items:flex-end}
+#cust svg{width:100%;height:auto;max-height:100%}
+#cust.in{animation:custIn .6s both}
+#cust.out{animation:custOut .5s both}
+.bub{background:#fff;border-radius:26px;padding:8px;box-shadow:0 4px 0 #f0d6c0;align-self:center;width:44%;max-width:260px;max-height:96%;overflow:hidden;position:relative;text-align:center}
+.bub:after{content:"";position:absolute;left:-16px;top:46%;border:12px solid transparent;border-right:18px solid #fff;border-left:0}
+.bub svg{width:100%;height:auto;max-height:calc(52vh - 160px)}
+.bub p{margin:2px 4px 4px;font-size:14px;line-height:1.2;color:var(--mute)}
+#build{position:absolute;left:0;right:0;top:47%;bottom:2%}
+#build svg{width:100%;height:100%}
+.coins{background:#fff6d6;border-radius:999px;padding:0 16px;height:50px;display:flex;align-items:center;gap:6px;font-size:20px;box-shadow:0 4px 0 #efd98c;flex:none}
+/* pet */
+#petStage .meters{position:absolute;left:10px;top:10px;background:#ffffffd9;border-radius:18px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;width:min(220px,46%);font-size:18px;z-index:2;pointer-events:none}
+.meter{height:14px;border-radius:9px;background:#eee6f0;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px;transition:width .4s}
+#need{position:absolute;right:12px;top:10px;background:#fff;border-radius:24px;padding:6px 14px;font-size:30px;box-shadow:0 4px 0 #0001;display:none;z-index:2;animation:bob 1.4s infinite}
+#need.on{display:block}
+.ptip{font-size:18px;color:var(--mute);margin:8px 2px 12px;text-align:center}
+.tool{height:96px;border-radius:24px;background:#f3f8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px;border:4px solid transparent}
+.tool .e{font-size:40px;line-height:1.1}
+.tool.on{border-color:var(--pk);background:#fff0f5}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.food{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.food button{background:#fff8ef;border-radius:22px;padding:6px;display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--mute)}
+.food svg{width:70%;height:auto}
+.petsel{display:flex;gap:6px}
+.petsel button{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--sh);padding:4px;border:3px solid transparent}
+.petsel button.on{border-color:var(--pk)}
+@media (orientation:landscape) and (max-height:500px){.petsel button{width:46px;height:46px}.coins{height:42px}}
+/* room */
+#roomTools{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;gap:6px;background:#fffffff0;border-radius:22px;padding:6px;box-shadow:0 4px 14px #0002;z-index:3}
+#roomTools.on{display:flex}
+#roomTools button{width:52px;height:52px;border-radius:16px;background:#f7f0fb;font-size:24px}
+@media (max-width:500px){#roomTools button{width:42px;height:42px;font-size:20px}}
+/* svg fx */
+.fx{animation:floatUp 1.2s ease-out forwards;transform-box:fill-box;transform-origin:center}
+.drop{animation:fall .7s ease-in forwards;transform-box:fill-box}
+.bounce{animation:bounce .6s;transform-box:fill-box;transform-origin:50% 100%}
+.wig{animation:wig .5s;transform-box:fill-box;transform-origin:50% 100%}
+.zz{animation:zz 2.4s infinite;transform-box:fill-box}
+.zz2{animation-delay:.8s}.zz3{animation-delay:1.6s}
+.pop{animation:popIn .35s both;transform-box:fill-box;transform-origin:center}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-90px) scale(1.2)}}
+@keyframes fall{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(80px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-30px) scaleY(1.05)}60%{transform:translateY(0) scaleY(.94)}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(40px,-80px)}}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes custIn{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes custOut{to{transform:translateX(150%);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="scr on" id="home">
+ <div class="hwrap">
+  <div class="hero">
+   <div class="lia" id="heroLia"></div>
+   <div><h1>Jom Main!</h1><p>Pilih satu permainan</p></div>
+   <div class="hbtns">
+    <button class="pill" id="sndBtn"></button>
+    <button class="pill" data-go="album">🖼️ Album</button>
+   </div>
+  </div>
+  <div class="tiles">
+   <button class="tile t1" data-go="dress"><span id="ic1"></span><b>Salun Dandan Patung</b><span>Pilih baju, rambut &amp; kasut</span></button>
+   <button class="tile t2" data-go="cafe"><span id="ic2"></span><b>Kedai Kek &amp; Aiskrim</b><span>Buat pesanan pelanggan</span></button>
+   <button class="tile t3" data-go="pet"><span id="ic3"></span><b>Jaga Haiwan Comel</b><span>Mandi, makan &amp; main</span></button>
+   <button class="tile t4" data-go="room"><span id="ic4"></span><b>Hias Bilik Impian</b><span>Susun perabot &amp; hiasan</span></button>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="dress">
+ <div class="bar"><button class="back" aria-label="Balik">⬅️</button><h2>Salun Dandan</h2>
+  <button class="bb" id="dRand"><span class="e">🎲</span><span class="t">Rawak</span></button>
+  <button class="bb" id="dSave"><span class="e">📸</span><span class="t">Simpan</span></button></div>
+ <div class="play"><div class="stage" id="dStage"></div>
+  <div class="panel"><div class="tabs" id="dTabs"></div><div class="opts" id="dOpts"></div></div></div>
+</section>
+
+<section class="scr" id="cafe">
+ <div class="bar"><button class="back" aria-label="Balik">⬅️</button><h2>Kedai Kek</h2>
+  <div class="coins">🪙 <span id="coins">RM0</span></div>
+  <button class="bb" id="mBtn"><span class="e">💰</span><span class="t">Kira Baki</span></button></div>
+ <div class="play"><div class="stage" id="cafeStage">
+   <div class="cTop"><div id="cust"></div><div class="bub"><div id="order"></div><p id="orderTxt"></p></div></div>
+   <div id="build"></div></div>
+  <div class="panel"><div class="tabs" id="cTabs"></div><div class="opts" id="cOpts"></div>
+   <div class="acts"><button class="bb" id="cReset"><span class="e">🔄</span>Buang</button><button class="big mint" id="cDone">✅ Siap!</button></div></div></div>
+</section>
+
+<section class="scr" id="pet">
+ <div class="bar"><button class="back" aria-label="Balik">⬅️</button><h2 id="petName">Jaga Haiwan</h2>
+  <div class="petsel" id="petSel"></div></div>
+ <div class="play"><div class="stage" id="petStage">
+   <div class="meters" id="meters"></div><div id="need"></div>
+   <svg id="petSvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><g id="petBg"></g><g id="petG" transform="translate(200 175)"></g><g id="petFront"></g><g id="petFx"></g><rect id="petDark" width="800" height="600" fill="#1d1846" opacity="0" pointer-events="none"/><g id="petTop"></g></svg></div>
+  <div class="panel"><div class="tabs" id="pTabs"></div><div class="opts" id="pOpts"></div></div></div>
+</section>
+
+<section class="scr" id="room">
+ <div class="bar"><button class="back" aria-label="Balik">⬅️</button><h2>Hias Bilik</h2>
+  <button class="bb" id="rClear"><span class="e">🧹</span><span class="t">Kosongkan</span></button>
+  <button class="bb" id="rSave"><span class="e">📸</span><span class="t">Simpan</span></button></div>
+ <div class="play"><div class="stage" id="rStage" style="background:#f4ecf7">
+   <div id="roomTools"><button data-a="sm" aria-label="Kecil">➖</button><button data-a="bg" aria-label="Besar">➕</button><button data-a="fl" aria-label="Terbalik">↔️</button><button data-a="cl" aria-label="Warna">🎨</button><button data-a="up" aria-label="Ke depan">⬆️</button><button data-a="dn" aria-label="Ke belakang">⬇️</button><button data-a="del" aria-label="Buang">🗑️</button></div>
+   <svg id="roomSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="panel"><div class="tabs" id="rTabs"></div><div class="opts" id="rOpts"></div></div></div>
+</section>
+
+<section class="scr" id="album">
+ <div class="bar"><button class="back" aria-label="Balik">⬅️</button><h2>Album Gambar</h2></div>
+ <div class="agrid" id="aGrid"></div>
+</section>
+
+<div id="toast"></div>
+<div class="ov" id="ov"><div class="mbox" id="mbox"></div></div>
